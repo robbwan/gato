@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Missão: fazer você sorrir</title>
+<style>
+:root{--pink:#ff8fb3;--pink2:#ffd2e1;--cream:#fff8ed;--ink:#553b46;--orange:#f5a04e}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#fff4f7,#ffe5ee 58%,#ffd8e5);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);display:flex;justify-content:center;align-items:center;padding:18px;overflow-x:hidden;position:relative}
+.game{width:min(100%,470px);background:rgba(255,255,255,.9);border:3px solid white;border-radius:28px;box-shadow:0 18px 50px #b85d7b30;padding:22px 18px 24px;text-align:center;position:relative;z-index:10}
+h1{font-size:clamp(1.55rem,6vw,2rem);margin:3px 0 4px;color:#d95e8b}
+.subtitle{margin:0 0 12px;font-size:.95rem}
+.intro{padding:18px 10px 8px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.intro-badge{font-size:3rem;animation:floatBadge 2s ease-in-out infinite}
+@keyframes floatBadge{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.intro-msg{font-size:1.3rem;font-weight:800;line-height:1.4;color:#8c3a5c;background:#fff0f5;padding:18px 16px;border-radius:22px;width:100%}
+.intro-sub{font-size:1rem;font-weight:650;color:#b85d7b;margin-top:8px;display:block}
+.intro-btn{padding:15px 30px;font-size:1.08rem}
+.scene{height:205px;position:relative;display:flex;align-items:center;justify-content:center;margin:4px auto 8px;overflow:hidden;border-radius:22px;background:linear-gradient(#fff4db,#ffe8d7);border:2px solid #ffe1cb;user-select:none;-webkit-user-select:none}
+canvas{width:220px;height:190px;image-rendering:pixelated;cursor:pointer;touch-action:none;transition:transform .15s ease}
+canvas.petting{animation:catBounce .32s ease}
+@keyframes catBounce{0%{transform:scale(1,1) translateY(0)}35%{transform:scale(1.06,0.94) translateY(4px)}65%{transform:scale(0.97,1.05) translateY(-6px)}100%{transform:scale(1,1) translateY(0)}}
+.heart{position:absolute;font-size:22px;pointer-events:none;animation:floatUp .9s ease-out forwards;z-index:5}
+@keyframes floatUp{0%{opacity:1;transform:translate(-50%,-50%) scale(.5) rotate(0deg)}50%{opacity:1;transform:translate(-50%,-150%) scale(1.25) rotate(12deg)}100%{opacity:0;transform:translate(-50%,-240%) scale(.8) rotate(-10deg)}}
+.speech{min-height:44px;margin:8px auto 12px;padding:10px 12px;background:#fff0f5;border-radius:16px;font-weight:650;color:#a3476a}
+.question{font-size:1.12rem;font-weight:750;line-height:1.35;margin:12px 4px 14px;min-height:52px}
+.answers{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;position:relative;min-height:54px}
+button{border:0;border-radius:999px;padding:13px 17px;font-weight:800;font-size:.96rem;cursor:pointer;box-shadow:0 5px 0 #d77c9d;transition:transform .15s,opacity .15s;background:#ff9fbe;color:#6e3049}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #d77c9d}
+button.alt{background:#ffe0eb;box-shadow:0 5px 0 #e8b2c6}
+button:focus-visible{outline:3px solid #8c4963;outline-offset:3px}
+#noBtn{position:relative}
+#noBtn.swatted{animation:flyAway .48s ease forwards}
+@keyframes flyAway{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(18px,-13px) rotate(12deg)}100%{transform:translate(125px,-95px) rotate(35deg);opacity:0;pointer-events:none}}
+.shake{animation:shake .35s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px) rotate(-1deg)}40%{transform:translateX(8px) rotate(1deg)}60%{transform:translateX(-6px)}80%{transform:translateX(5px)}}
+.paw{position:absolute;font-size:54px;right:18px;top:62px;opacity:0;transform:translate(45px,35px) rotate(-35deg);pointer-events:none}
+.paw.hit{animation:pawHit .42s ease}
+@keyframes pawHit{0%{opacity:0;transform:translate(45px,35px) rotate(-35deg)}35%{opacity:1;transform:translate(-40px,-25px) rotate(20deg)}70%{opacity:1;transform:translate(-15px,-8px) rotate(0)}100%{opacity:0;transform:translate(35px,28px) rotate(-30deg)}}
+.spark{position:absolute;font-size:22px;opacity:0;pointer-events:none}
+.spark.show{animation:spark .5s ease}
+@keyframes spark{0%{opacity:0;transform:scale(.2) rotate(0)}40%{opacity:1;transform:scale(1.35) rotate(30deg)}100%{opacity:0;transform:scale(.7) rotate(70deg)}}
+.hidden{display:none!important}
+.final{font-size:1.05rem;line-height:1.55;font-weight:700;background:#fff0f5;padding:16px;border-radius:18px;margin-top:12px}
+.footer{font-size:.78rem;opacity:.65;margin-top:16px}
+
+/* Invasão de gatinhos coloridos na tela final */
+.cat-party{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+.party-cat{position:fixed;bottom:-70px;width:54px;height:48px;pointer-events:none;animation:partyFloat var(--dur, 4.5s) ease-in-out forwards;filter:drop-shadow(0 4px 6px rgba(85,59,70,.18))}
+@keyframes partyFloat{
+  0%{transform:translateY(0) scale(.6) rotate(var(--rotStart, -10deg));opacity:0}
+  12%{opacity:1;transform:translateY(-15vh) scale(1.05) rotate(var(--rotMid, 8deg))}
+  50%{transform:translateY(-55vh) translateX(var(--sway, 18px)) scale(1) rotate(var(--rotStart, -8deg))}
+  88%{opacity:1;transform:translateY(-95vh) translateX(calc(var(--sway, 18px) * -0.6)) scale(1.02) rotate(var(--rotMid, 10deg))}
+  100%{transform:translateY(-118vh) rotate(var(--rotStart, -10deg));opacity:0}
+}
+.pop-cat{position:fixed;width:46px;height:40px;pointer-events:none;z-index:22;animation:popBounce .9s cubic-bezier(.22,1.4,.36,1) forwards;filter:drop-shadow(0 4px 6px rgba(85,59,70,.2))}
+@keyframes popBounce{
+  0%{transform:scale(0) rotate(-20deg);opacity:0}
+  35%{transform:scale(1.2) rotate(8deg);opacity:1}
+  65%{transform:scale(.95) rotate(-5deg);opacity:1}
+  85%{transform:scale(1.05) rotate(3deg);opacity:1}
+  100%{transform:scale(0) rotate(12deg);opacity:0}
+}
+
+@media(max-width:380px){.game{padding:17px 12px}.scene{height:185px}canvas{height:175px}}
+</style>
+</head>
+<body>
+<div class="cat-party" id="catParty" aria-hidden="true"></div>
+
+<main class="game" id="game">
+  <section class="intro" id="intro">
+    <div class="intro-badge">🐾💗</div>
+    <div class="intro-msg">
+      Oie Nay, gostaria de conhecer um novo gatinho?
+      <span class="intro-sub">A Roberta fez especialmente pra você 💗</span>
+    </div>
+    <button class="intro-btn" id="startBtn">Sim! 😻</button>
+  </section>
+
+  <div class="hidden" id="mainGame">
+    <h1>Missão: fazer você sorrir 💗</h1>
+    <p class="subtitle">Um joguinho muito sério (mais ou menos).</p>
+    <div class="scene" id="scene">
+      <canvas id="cat" width="220" height="190" aria-label="Gatinho Yoda pixel art interativo"></canvas>
+      <div class="paw" id="paw">🐾</div><span class="spark" id="spark" style="left:24%;top:25%">✨</span>
+    </div>
+    <div class="speech" id="speech">Miau! Oi! Eu sou o Yoda. Quer brincar comigo? 😺</div>
+    <div class="question" id="question">Primeira pergunta importante: você gosta de gatinhos? 🐱</div>
+    <div class="answers" id="answers">
+      <button id="yesBtn">ÓBVIO! 😻</button>
+      <button class="alt" id="noBtn">Gosto sim! 💗</button>
+    </div>
+    <div class="final hidden" id="final"></div>
+    <div class="footer">Dica: clique ou passe o dedo no Yoda para fazer carinho 🐾</div>
+  </div>
+</main>
+<script>
+const intro=document.getElementById('intro'),startBtn=document.getElementById('startBtn'),mainGame=document.getElementById('mainGame');
+const canvas=document.getElementById('cat'),ctx=canvas.getContext('2d');
+const scene=document.getElementById('scene'),catParty=document.getElementById('catParty');
+const speech=document.getElementById('speech'),question=document.getElementById('question'),answers=document.getElementById('answers');
+const yesBtn=document.getElementById('yesBtn'),noBtn=document.getElementById('noBtn'),game=document.getElementById('game');
+const paw=document.getElementById('paw'),spark=document.getElementById('spark'),finalBox=document.getElementById('final');
+let step=0,petCount=0,blink=0,happyTimer=null,isHappy=false,lastStroke=0,partyInterval=null;
+
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+
+function drawCat(){
+ ctx.clearRect(0,0,220,190);
+ // tail
+ rect(142,112,15,15,'#d87932');rect(154,98,15,15,'#d87932');rect(165,91,14,14,'#d87932');rect(170,91,9,9,'#f5a04e');
+ // body and paws
+ rect(65,112,92,48,'#e98b3e');rect(77,151,25,17,'#d87932');rect(122,151,25,17,'#d87932');
+ rect(54,57,112,76,'#f5a04e');
+ // ears
+ rect(58,39,28,34,'#d87932');rect(64,47,15,19,'#f7b0a6');rect(137,39,28,34,'#d87932');rect(144,47,15,19,'#f7b0a6');
+ // face
+ rect(68,61,91,62,'#f5a04e');
+ // cheeks
+ const cheekColor = isHappy ? '#ff8fa3' : '#f7b0a6';
+ rect(73,94,21,13,cheekColor);rect(135,94,21,13,cheekColor);
+ // eyes
+ if(isHappy){
+  rect(86,84,4,4,'#553b46');rect(90,80,7,4,'#553b46');rect(97,84,4,4,'#553b46');
+  rect(126,84,4,4,'#553b46');rect(130,80,7,4,'#553b46');rect(137,84,4,4,'#553b46');
+ } else if(blink>0){
+  rect(88,83,13,4,'#553b46');rect(128,83,13,4,'#553b46');blink--;
+ } else {
+  rect(89,79,11,13,'#553b46');rect(129,79,11,13,'#553b46');
+  rect(92,81,4,4,'white');rect(132,81,4,4,'white');
+ }
+ // nose/mouth/whiskers
+ rect(113,96,8,6,'#b95d70');rect(116,102,3,7,'#553b46');rect(105,109,10,3,'#553b46');rect(120,109,10,3,'#553b46');
+ rect(53,94,20,3,'#8d5b4c');rect(42,103,27,3,'#8d5b4c');rect(150,94,20,3,'#8d5b4c');rect(151,103,27,3,'#8d5b4c');
+ // bib
+ rect(91,124,40,12,'#fff0d8');rect(104,135,15,8,'#fff0d8');
+ // little collar
+ rect(91,119,40,6,'#d95e8b');rect(108,124,8,8,'#ffd35a');
+}
+
+drawCat();
+
+startBtn.addEventListener('click',()=>{
+ intro.classList.add('hidden');
+ mainGame.classList.remove('hidden');
+ isHappy=true;
+ drawCat();
+ spawnHeart();
+ clearTimeout(happyTimer);
+ happyTimer=setTimeout(()=>{isHappy=false;drawCat()},700);
+});
+
+function spawnHeart(clientX, clientY){
+ const rectScene = scene.getBoundingClientRect();
+ const x = (clientX ? clientX - rectScene.left : rectScene.width / 2) + (Math.random()*24 - 12);
+ const y = (clientY ? clientY - rectScene.top : rectScene.height / 2) + (Math.random()*16 - 8);
+ const el = document.createElement('span');
+ el.className = 'heart';
+ el.textContent = ['💗','❤️','✨','🐾','💖'][Math.floor(Math.random()*5)];
+ el.style.left = x + 'px';
+ el.style.top = y + 'px';
+ scene.appendChild(el);
+ setTimeout(()=>el.remove(), 900);
+}
+
+function petCat(clientX, clientY, isStroke=false){
+ const now = Date.now();
+ if(isStroke && now - lastStroke < 180) return;
+ lastStroke = now;
+
+ petCount++;
+ isHappy = true;
+ drawCat();
+
+ canvas.classList.remove('petting');
+ void canvas.offsetWidth;
+ canvas.classList.add('petting');
+
+ spawnHeart(clientX, clientY);
+
+ if(!isStroke || petCount % 2 === 0){
+  const msgs = [
+   'PURRR... gostei do carinho! 😽',
+   'O Yoda tá ronronando de felicidade! 💗',
+   'Mais carinho, por favor! Que a Força esteja com você! ✨',
+   'Miau! Você tem a mão muito fofa! 😻',
+   'Ei, continua fazendo carinho no Yoda! 🐾'
+  ];
+  speech.textContent = msgs[petCount % msgs.length];
+ }
+
+ clearTimeout(happyTimer);
+ happyTimer = setTimeout(()=>{
+  isHappy = false;
+  drawCat();
+ }, 700);
+}
+
+canvas.addEventListener('click', (e) => petCat(e.clientX, e.clientY, false));
+
+let isDragging = false;
+canvas.addEventListener('pointerdown', (e) => { isDragging = true; petCat(e.clientX, e.clientY, false); });
+canvas.addEventListener('pointermove', (e) => { if(isDragging) petCat(e.clientX, e.clientY, true); });
+window.addEventListener('pointerup', () => { isDragging = false; });
+
+setInterval(()=>{if(!isHappy && Math.random()<.25){blink=5;drawCat()}},1800);
+
+// Paleta de gatinhos de todas as cores para a festa final
+const catPalettes = [
+ {body:'#f5a04e', dark:'#d87932', ear:'#f7b0a6'}, // laranja (tipo Yoda)
+ {body:'#ff9ec4', dark:'#e36f9c', ear:'#ffd6e7'}, // rosa
+ {body:'#9cc4ff', dark:'#6a9be0', ear:'#ffd2e1'}, // azul
+ {body:'#b799ff', dark:'#8b6ad9', ear:'#ffd2e1'}, // lilás
+ {body:'#7ee0c3', dark:'#4fb89a', ear:'#ffd2e1'}, // menta
+ {body:'#ffe07d', dark:'#e0b948', ear:'#f7b0a6'}, // amarelinho
+ {body:'#d6d0cc', dark:'#a8a09b', ear:'#f7b0a6'}, // cinza
+ {body:'#4d464a', dark:'#2d282b', ear:'#ff9fb3'}, // pretinho
+ {body:'#fffaf5', dark:'#e0d5ca', ear:'#f7b0a6'}  // branquinho
+];
+
+function createMiniCatSVG(palette){
+ return `<svg viewBox="0 0 24 21" width="100%" height="100%" shape-rendering="crispEdges">
+  <rect x="4" y="2" width="4" height="5" fill="${palette.dark}"/>
+  <rect x="5" y="3" width="2" height="3" fill="${palette.ear}"/>
+  <rect x="16" y="2" width="4" height="5" fill="${palette.dark}"/>
+  <rect x="17" y="3" width="2" height="3" fill="${palette.ear}"/>
+  <rect x="3" y="6" width="18" height="12" fill="${palette.body}"/>
+  <rect x="5" y="10" width="3" height="2" fill="#ff8fa3"/>
+  <rect x="16" y="10" width="3" height="2" fill="#ff8fa3"/>
+  <rect x="7" y="8" width="2" height="2" fill="#3a262f"/>
+  <rect x="15" y="8" width="2" height="2" fill="#3a262f"/>
+  <rect x="11" y="10" width="2" height="1" fill="#b95d70"/>
+  <rect x="10" y="12" width="4" height="1" fill="#3a262f"/>
+  <rect x="1" y="9" width="3" height="1" fill="${palette.dark}"/>
+  <rect x="20" y="9" width="3" height="1" fill="${palette.dark}"/>
+ </svg>`;
+}
+
+function spawnPartyCat(){
+ const palette = catPalettes[Math.floor(Math.random() * catPalettes.length)];
+ const el = document.createElement('div');
+ el.className = 'party-cat';
+ el.innerHTML = createMiniCatSVG(palette);
+ const left = Math.random() * 94;
+ const dur = (3.4 + Math.random() * 2.2).toFixed(2) + 's';
+ const sway = (Math.random() * 50 - 25).toFixed(0) + 'px';
+ const rotStart = (Math.random() * 24 - 12).toFixed(0) + 'deg';
+ const rotMid = (Math.random() * 24 - 12).toFixed(0) + 'deg';
+ el.style.left = left + 'vw';
+ el.style.setProperty('--dur', dur);
+ el.style.setProperty('--sway', sway);
+ el.style.setProperty('--rotStart', rotStart);
+ el.style.setProperty('--rotMid', rotMid);
+ const size = 40 + Math.floor(Math.random() * 26);
+ el.style.width = size + 'px';
+ el.style.height = Math.round(size * 0.88) + 'px';
+ catParty.appendChild(el);
+ setTimeout(() => el.remove(), 5800);
+}
+
+function spawnPopCat(){
+ const palette = catPalettes[Math.floor(Math.random() * catPalettes.length)];
+ const el = document.createElement('div');
+ el.className = 'pop-cat';
+ el.innerHTML = createMiniCatSVG(palette);
+ el.style.left = (4 + Math.random() * 88) + 'vw';
+ el.style.top = (6 + Math.random() * 82) + 'vh';
+ catParty.appendChild(el);
+ setTimeout(() => el.remove(), 950);
+}
+
+function startCatParty(){
+ for(let i = 0; i < 16; i++){
+  setTimeout(spawnPartyCat, i * 110);
+ }
+ for(let i = 0; i < 10; i++){
+  setTimeout(spawnPopCat, i * 180);
+ }
+ if(partyInterval) clearInterval(partyInterval);
+ partyInterval = setInterval(() => {
+  spawnPartyCat();
+  if(Math.random() < 0.6) spawnPopCat();
+ }, 320);
+}
+
+function say(q,s){question.textContent=q;speech.textContent=s}
+
+function renderStep(){
+ if(step===0){
+  say('Primeira pergunta importante: você gosta de gatinhos? 🐱','Miau! Oi! Eu sou o Yoda. Quer brincar comigo? 😺');
+  yesBtn.textContent='ÓBVIO! 😻';
+  noBtn.textContent='Gosto sim! 💗';
+  noBtn.classList.remove('hidden','swatted');
+ } else if(step===1){
+  say('Você gosta de pessoas engraçadinhas? 🤭','Hehe... estou perguntando por uma pessoa que é um pouquinho engraçadinha! 😹');
+  yesBtn.textContent='Gosto sim! 😂';
+  noBtn.textContent='Depende... 🙈';
+  noBtn.classList.remove('hidden','swatted');
+ } else if(step===2){
+  say('E se a missão incluísse boas conversas, risadas e zero pressa?','Parece uma missão bem gostosa, né? 💕');
+  yesBtn.textContent='Parece ótimo 💕';
+  noBtn.textContent='Eu toparia!';
+  noBtn.classList.remove('hidden','swatted');
+ } else if(step===3){
+  say('Você daria uma chance de sair com a Roberta? 🥺❤️','Pensa com carinho... eu (o Yoda) estou torcendo! 🐾');
+  yesBtn.textContent='SIM! 💗';
+  noBtn.textContent='NÃO 🙈';
+  noBtn.classList.remove('hidden','swatted');
+ } else {
+  answers.classList.add('hidden');question.classList.add('hidden');
+  speech.textContent='EU SABIAAAAA! 😻❤️';
+  finalBox.classList.remove('hidden');
+  finalBox.innerHTML='Então está combinado! 💗<br>Que tal passar o dia maratonando seu anime favorito ou Star Wars... ou uma sessão de beijos? 🍿⭐😘';
+  isHappy=true;drawCat();
+  for(let i=0;i<6;i++) setTimeout(()=>spawnHeart(), i*140);
+  startCatParty();
+ }
+}
+
+function next(){
+ step++;
+ renderStep();
+}
+
+function handleAlt(){
+ if(step===0){
+  speech.textContent='Sabia que você ia dizer isso! O Yoda já te aprovou 😻';
+  step=1;
+  renderStep();
+ } else if(step===1){
+  speech.textContent='Justo! Mas o Yoda garante que as piadas melhoram ao vivo 🤭';
+  step=2;
+  renderStep();
+ } else if(step===2){
+  speech.textContent='Boa! Então já tá quase valendo o convite 💕';
+  step=3;
+  renderStep();
+ } else if(step===3){
+  swat();
+ }
+}
+
+yesBtn.addEventListener('click',next);
+
+function swat(){
+ if(step!==3||noBtn.classList.contains('hidden'))return;
+ game.classList.remove('shake');void game.offsetWidth;game.classList.add('shake');
+ paw.classList.remove('hit');void paw.offsetWidth;paw.classList.add('hit');
+ spark.classList.remove('show');void spark.offsetWidth;spark.classList.add('show');
+ speech.textContent='OPA! Esse NÃO não vai escapar do Yoda! 🐾😼';
+ noBtn.classList.remove('swatted');void noBtn.offsetWidth;noBtn.classList.add('swatted');
+ setTimeout(()=>{noBtn.classList.add('hidden')},480);
+}
+
+noBtn.addEventListener('click',handleAlt);
+noBtn.addEventListener('touchstart',e=>{
+ if(step===3 && !noBtn.classList.contains('hidden')){
+  e.preventDefault();
+  swat();
+ }
+},{passive:false});
+</script>
+</body>
+</html>
